@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/plantilla :: pagina('Claves de archivo', 'archivos', ~{::contenido})}">
+<body>
+<div th:fragment="contenido">
+    <div class="panel-solicitudes">
+        <h1 class="panel-solicitudes__titulo">Claves de archivo</h1>
+
+        <div th:if="${mensajeError}" class="alerta alerta--error" th:text="${mensajeError}"></div>
+
+        <form method="get" th:action="@{/solicitudes/archivos}">
+            <div class="filtros-archivo">
+
+                <div class="campo">
+                    <label for="clave">Clave empieza con</label>
+                    <input type="text" id="clave" name="clave" maxlength="50"
+                           th:value="${clave}" placeholder="Ej. SAFE001">
+                </div>
+
+                <div class="campo">
+                    <label for="q">Búsqueda amplia</label>
+                    <input type="text" id="q" name="q" maxlength="160"
+                           th:value="${q}" placeholder="Cualquier palabra">
+                </div>
+
+                <div class="campo">
+                    <label for="centro">Centro de costos</label>
+                    <select id="centro" name="centro">
+                        <option value="" th:selected="${centro == null or centro == ''}">Todos</option>
+                        <option th:each="o : ${opciones.centrosCosto()}"
+                                th:value="${o.valor()}"
+                                th:text="${o.etiqueta()}"
+                                th:title="${o.etiqueta()}"
+                                th:selected="${o.valor() == centro}"></option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="area">Área</label>
+                    <select id="area" name="area">
+                        <option value="" th:selected="${area == null or area == ''}">Todas</option>
+                        <option th:each="o : ${opciones.areas()}"
+                                th:value="${o.valor()}"
+                                th:text="${o.etiqueta()}"
+                                th:title="${o.etiqueta()}"
+                                th:selected="${o.valor() == area}"></option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="tipo">Tipo de archivo</label>
+                    <select id="tipo" name="tipo">
+                        <option value="" th:selected="${tipo == null or tipo == ''}">Todos</option>
+                        <option th:each="o : ${opciones.tiposArchivo()}"
+                                th:value="${o.valor()}"
+                                th:text="${o.etiqueta()}"
+                                th:title="${o.etiqueta()}"
+                                th:selected="${o.valor() == tipo}"></option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="empresa">Empresa</label>
+                    <select id="empresa" name="empresa">
+                        <option value="" th:selected="${empresa == null or empresa == ''}">Todas</option>
+                        <option th:each="o : ${opciones.empresas()}"
+                                th:value="${o.valor()}"
+                                th:text="${o.etiqueta()}"
+                                th:title="${o.etiqueta()}"
+                                th:selected="${o.valor() == empresa}"></option>
+                    </select>
+                </div>
+
+                <div class="filtros-archivo__acciones">
+                    <a th:if="${hayFiltros}"
+                       th:href="@{/solicitudes/archivos}"
+                       class="boton-limpiar">
+                        Limpiar filtros
+                    </a>
+                    <button type="submit" class="boton-buscar">🔍 Buscar</button>
+                </div>
+
+            </div>
+        </form>
+
+        <th:block th:if="${resultado != null}">
+            <div style="overflow-x:auto;">
+                <table class="tabla-solicitudes" th:if="${!#lists.isEmpty(resultado.filas())}">
+                    <thead>
+                    <tr>
+                        <th>Clave archivo</th>
+                        <th>Área</th>
+                        <th>Centro de costos</th>
+                        <th>Empresa</th>
+                        <th>Referencia del cliente</th>
+                        <th>Descripción</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${resultado.filas()}">
+                        <td th:text="${a.claveArchivo()}"></td>
+                        <td th:text="${a.area()}"></td>
+                        <td th:text="${a.centroCostos()}"></td>
+                        <td th:text="${a.empresa() ?: '—'}"></td>
+                        <td style="text-align:left;" th:text="${a.referencia()}"></td>
+                        <td style="text-align:left;" th:text="${a.descripcion()}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p th:if="${#lists.isEmpty(resultado.filas())}"
+               style="text-align:center;color:#6b7280;margin-top:24px;">
+                No hay claves para mostrar. Prueba con otra búsqueda.
+            </p>
+
+            <div class="paginacion">
+                <a th:href="@{/solicitudes/archivos(clave=${clave}, q=${q}, centro=${centro}, area=${area}, tipo=${tipo}, empresa=${empresa})}"
+                   class="paginacion__btn">Inicio</a>
+                <a th:if="${resultado.hayAnterior()}" class="paginacion__btn"
+                   th:href="@{/solicitudes/archivos(clave=${clave}, q=${q}, centro=${centro}, area=${area}, tipo=${tipo}, empresa=${empresa}, antes=${resultado.primera()})}">Anterior</a>
+                <a th:if="${resultado.haySiguiente()}" class="paginacion__btn"
+                   th:href="@{/solicitudes/archivos(clave=${clave}, q=${q}, centro=${centro}, area=${area}, tipo=${tipo}, empresa=${empresa}, despues=${resultado.ultima()})}">Siguiente</a>
+            </div>
+        </th:block>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.filtros-archivo select').forEach(sel => {
+    const actualizar = () => {
+        const op = sel.options[sel.selectedIndex];
+        sel.title = op ? op.text : '';
+    };
+    sel.addEventListener('change', actualizar);
+    actualizar();
+});
+</script>
+</body>
+</html>

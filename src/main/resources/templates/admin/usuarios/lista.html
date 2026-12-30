@@ -21,38 +21,50 @@
         <div th:if="${mensajeError}" class="alerta alerta--error" th:text="${mensajeError}"></div>
 
         <!-- ============ FILTROS ============ -->
-        <form method="get" th:action="@{/admin/usuarios}"
-              style="background:#f7f9fc; border:1px solid #dfe4ea; border-radius:8px;
-                     padding:14px 16px; margin-bottom:18px;">
+        <form method="get" th:action="@{/admin/usuarios}">
+            <div class="filtros-archivo">
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
-                  gap:12px; align-items:end;">
-
-                <div class="campo" style="margin:0;">
+                <div class="campo">
                     <label for="fNombre">Nombre</label>
                     <input type="text" id="fNombre" name="nombre"
                            th:value="${filtroNombre}" placeholder="Ej. Juan">
                 </div>
 
-                <div class="campo" style="margin:0;">
+                <div class="campo">
                     <label for="fApellidos">Apellidos</label>
                     <input type="text" id="fApellidos" name="apellidos"
                            th:value="${filtroApellidos}" placeholder="Ej. Pérez">
                 </div>
-                
-                <div class="campo" style="margin:0;">
+
+                <div class="campo">
                     <label for="fCorreo">Correo</label>
                     <input type="email" id="fCorreo" name="correo"
                            th:value="${filtroCorreo}" placeholder="Ej. juan@empresa.com">
                 </div>
 
-                <div class="campo" style="margin:0;">
-                    <label for="fIdCliente">ID Cliente</label>
-                    <input type="text" id="fIdCliente" name="idCliente"
-                           th:value="${filtroIdCliente}" placeholder="Ej. CLI-001">
+                <div class="campo">
+                    <label for="fIdCliente">Cliente</label>
+                    <select id="fIdCliente" name="idCliente">
+                        <option value="" th:selected="${filtroIdCliente == null or filtroIdCliente == ''}">Todos</option>
+
+                        <!-- Defensivo: si el filtro apunta a un cliente que ya no está en la vista -->
+                        <option th:if="${filtroIdCliente != null and !filtroIdCliente.isEmpty()
+                                         and !#lists.contains(clientes.![idCliente], filtroIdCliente)}"
+                                th:value="${filtroIdCliente}"
+                                th:text="${filtroIdCliente + ' · (no está en el catálogo actual)'}"
+                                th:selected="${true}">
+                        </option>
+
+                        <option th:each="c : ${clientes}"
+                                th:value="${c.idCliente}"
+                                th:text="${c.etiqueta}"
+                                th:title="${c.etiqueta}"
+                                th:selected="${c.idCliente == filtroIdCliente}">
+                        </option>
+                    </select>
                 </div>
 
-                <div class="campo" style="margin:0;">
+                <div class="campo">
                     <label for="fEstado">Estado</label>
                     <select id="fEstado" name="estado">
                         <option value=""         th:selected="${filtroEstado == null or filtroEstado == ''}">Todos</option>
@@ -61,7 +73,7 @@
                     </select>
                 </div>
 
-                <div class="campo" style="margin:0;">
+                <div class="campo">
                     <label for="fRol">Rol</label>
                     <select id="fRol" name="rol">
                         <option value=""        th:selected="${filtroRol == null or filtroRol == ''}">Todos</option>
@@ -70,19 +82,14 @@
                     </select>
                 </div>
 
-            </div>
+                <div class="filtros-archivo__acciones">
+                    <a th:if="${hayFiltros}" th:href="@{/admin/usuarios}"
+                       class="boton-limpiar">
+                        Limpiar filtros
+                    </a>
+                    <button type="submit" class="boton-buscar">🔍 Buscar</button>
+                </div>
 
-            <div style="display:flex; gap:10px; margin-top:14px; justify-content:flex-end;">
-                <a th:if="${hayFiltros}" th:href="@{/admin/usuarios}"
-                   class="boton-principal"
-                   style="display:inline-block;text-decoration:none;width:auto;
-                          padding:8px 18px;background:#6b7280;">
-                    Limpiar filtros
-                </a>
-                <button type="submit" class="boton-principal"
-                        style="width:auto;padding:8px 22px;">
-                    🔍 Buscar
-                </button>
             </div>
         </form>
 
@@ -172,5 +179,16 @@
     </div>
 
 </div>
+
+<script>
+document.querySelectorAll('.filtros-archivo select').forEach(sel => {
+    const actualizar = () => {
+        const op = sel.options[sel.selectedIndex];
+        sel.title = op ? op.text : '';
+    };
+    sel.addEventListener('change', actualizar);
+    actualizar();
+});
+</script>
 </body>
 </html>

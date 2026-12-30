@@ -25,7 +25,7 @@
            class="menu-item">Inicio</a>
 
         <a th:href="@{/solicitudes}"
-           th:classappend="${activo == 'solicitudes'} ? 'activo'"
+           th:classappend="${activo == 'solicitudes' or activo == 'archivos'} ? 'activo'"
            class="menu-item">Solicitudes</a>
 
         <a sec:authorize="hasRole('ADMIN')"
@@ -67,8 +67,8 @@
         </a>
     </th:block>
 
-    <!-- ============ SIDEBAR: SOLICITUDES ============ -->
-    <th:block th:if="${activo == 'solicitudes'}">
+    <!-- ============ SIDEBAR: SOLICITUDES (incluye Claves de archivo) ============ -->
+    <th:block th:if="${activo == 'solicitudes' or activo == 'archivos'}">
         <a th:href="@{/solicitudes}"
            th:classappend="${activo == 'solicitudes'} ? 'activo'"
            class="sidebar__item">
@@ -85,42 +85,48 @@
             <span class="sidebar__icono">📦</span>
             <span class="sidebar__texto">Alta de recolección</span>
         </a>
+        <a th:href="@{/solicitudes/archivos}"
+           th:classappend="${activo == 'archivos'} ? 'activo'"
+           class="sidebar__item">
+            <span class="sidebar__icono">🗂️</span>
+            <span class="sidebar__texto">Claves de archivo</span>
+        </a>
     </th:block>
-    
+
     <!-- ============ SIDEBAR: COMENTARIOS ============ -->
-<th:block th:if="${activo == 'comentarios'}">
-    <a th:href="@{/inicio}"
-          th:classappend="${activo == 'inicio'} ? 'activo'"
-       class="sidebar__item">
-        <span class="sidebar__icono">🏠</span>
-        <span class="sidebar__texto">Inicio</span>
-    </a>
-    <a th:href="@{/comentarios}"
-       th:classappend="${activo == 'comentarios'} ? 'activo'"
-       class="sidebar__item">
-        <span class="sidebar__icono">💬</span>
-        <span class="sidebar__texto">Comentarios</span>
-    </a>
-</th:block>
+    <th:block th:if="${activo == 'comentarios'}">
+        <a th:href="@{/inicio}"
+           th:classappend="${activo == 'inicio'} ? 'activo'"
+           class="sidebar__item">
+            <span class="sidebar__icono">🏠</span>
+            <span class="sidebar__texto">Inicio</span>
+        </a>
+        <a th:href="@{/comentarios}"
+           th:classappend="${activo == 'comentarios'} ? 'activo'"
+           class="sidebar__item">
+            <span class="sidebar__icono">💬</span>
+            <span class="sidebar__texto">Comentarios</span>
+        </a>
+    </th:block>
 
     <!-- ============ SIDEBAR: USUARIOS ============ -->
-<th:block th:if="${activo == 'usuarios' or activo == 'usuarios-nuevo' or activo == 'usuarios-editar'}">
+    <th:block th:if="${activo == 'usuarios' or activo == 'usuarios-nuevo' or activo == 'usuarios-editar'}">
 
-    <a th:href="@{/admin/usuarios}"
-       th:classappend="${activo == 'usuarios'} ? 'activo'"
-       class="sidebar__item">
-        <span class="sidebar__icono">👥</span>
-        <span class="sidebar__texto">Usuarios</span>
-    </a>
+        <a th:href="@{/admin/usuarios}"
+           th:classappend="${activo == 'usuarios'} ? 'activo'"
+           class="sidebar__item">
+            <span class="sidebar__icono">👥</span>
+            <span class="sidebar__texto">Usuarios</span>
+        </a>
 
-    <a th:href="@{/admin/usuarios/nuevo}"
-       th:classappend="${activo == 'usuarios-nuevo' or activo == 'usuarios-editar'} ? 'activo'"
-       class="sidebar__item">
-        <span class="sidebar__icono">➕</span>
-        <span class="sidebar__texto">Nuevo usuario</span>
-    </a>
+        <a th:href="@{/admin/usuarios/nuevo}"
+           th:classappend="${activo == 'usuarios-nuevo' or activo == 'usuarios-editar'} ? 'activo'"
+           class="sidebar__item">
+            <span class="sidebar__icono">➕</span>
+            <span class="sidebar__texto">Nuevo usuario</span>
+        </a>
 
-</th:block>
+    </th:block>
 </aside>
 
     <main class="contenido">

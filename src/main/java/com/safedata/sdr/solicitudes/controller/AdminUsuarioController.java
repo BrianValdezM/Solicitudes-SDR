@@ -3,6 +3,7 @@ package com.safedata.sdr.solicitudes.controller;
 import com.safedata.sdr.solicitudes.model.Usuario;
 import com.safedata.sdr.solicitudes.repository.UsuarioRepository;
 import com.safedata.sdr.solicitudes.repository.spec.UsuarioSpecifications;
+import com.safedata.sdr.solicitudes.service.ClienteService;
 import com.safedata.sdr.solicitudes.service.UsuarioAdminService;
 
 import jakarta.servlet.http.HttpSession;
@@ -19,10 +20,14 @@ public class AdminUsuarioController {
 
     private final UsuarioAdminService service;
     private final UsuarioRepository usuarioRepository;
+    private final ClienteService clienteService;
 
-    public AdminUsuarioController(UsuarioAdminService service, UsuarioRepository usuarioRepository) {
+    public AdminUsuarioController(UsuarioAdminService service,
+                                  UsuarioRepository usuarioRepository,
+                                  ClienteService clienteService) {
         this.service = service;
         this.usuarioRepository = usuarioRepository;
+        this.clienteService = clienteService;
     }
 
     // ---- Listado ----
@@ -46,14 +51,15 @@ public class AdminUsuarioController {
 
         model.addAttribute("filtroNombre",    nombre);
         model.addAttribute("filtroApellidos", apellidos);
-        model.addAttribute("filtroCorreo",    correo);       // ← NUEVO
+        model.addAttribute("filtroCorreo",    correo);
         model.addAttribute("filtroIdCliente", idCliente);
         model.addAttribute("filtroEstado",    estado);
         model.addAttribute("filtroRol",       rol);
+        model.addAttribute("clientes",        clienteService.listarTodos());
 
         boolean hayFiltros = (nombre != null && !nombre.isBlank())
                 || (apellidos != null && !apellidos.isBlank())
-                || (correo != null && !correo.isBlank())      // ← NUEVO
+                || (correo != null && !correo.isBlank())
                 || (idCliente != null && !idCliente.isBlank())
                 || (estado != null && !estado.isBlank())
                 || (rol != null && !rol.isBlank());
@@ -64,7 +70,8 @@ public class AdminUsuarioController {
 
     // ---- Crear ----
     @GetMapping("/nuevo")
-    public String formularioNuevo() {
+    public String formularioNuevo(Model model) {
+        model.addAttribute("clientes", clienteService.listarTodos());
         return "admin/usuarios/nuevo";
     }
 
@@ -86,6 +93,7 @@ public class AdminUsuarioController {
             model.addAttribute("correo", correo);
             model.addAttribute("telefono", telefono);
             model.addAttribute("idCliente", idCliente);
+            model.addAttribute("clientes", clienteService.listarTodos());
             return "admin/usuarios/nuevo";
         }
     }
@@ -96,6 +104,7 @@ public class AdminUsuarioController {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado."));
         model.addAttribute("usuario", usuario);
+        model.addAttribute("clientes", clienteService.listarTodos());
         return "admin/usuarios/editar";
     }
 
@@ -119,11 +128,12 @@ public class AdminUsuarioController {
             model.addAttribute("mensajeError", e.getMessage());
             Usuario usuario = usuarioRepository.findById(id).orElseThrow();
             model.addAttribute("usuario", usuario);
+            model.addAttribute("clientes", clienteService.listarTodos());
             return "admin/usuarios/editar";
         }
     }
-    
- // ---- Eliminar ----
+
+    // ---- Eliminar ----
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Integer id, HttpSession session, RedirectAttributes ra) {
         Integer adminId = (Integer) session.getAttribute("usuarioId");

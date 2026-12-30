@@ -18,8 +18,26 @@
         <input type="email" name="correo" th:value="${usuario.correo}" required></div>
     <div class="campo"><label>Teléfono (opcional)</label>
         <input name="telefono" th:value="${usuario.telefono}"></div>
-    <div class="campo"><label>ID Cliente (opcional)</label>
-        <input name="idCliente" th:value="${usuario.idCliente}"></div>
+    <div class="campo"><label>Cliente (opcional)</label>
+    <select name="idCliente">
+        <option value="">— Sin cliente —</option>
+
+        <!-- Defensivo: si el usuario tiene un idCliente que ya no existe en la vista
+             (porque el cliente fue dado de baja en SDR_DB), lo preservamos. -->
+        <option th:if="${usuario.idCliente != null and !usuario.idCliente.isEmpty()
+                         and !#lists.contains(clientes.![idCliente], usuario.idCliente)}"
+                th:value="${usuario.idCliente}"
+                th:text="${usuario.idCliente + ' · (no está en el catálogo actual)'}"
+                selected>
+        </option>
+
+        <option th:each="c : ${clientes}"
+                th:value="${c.idCliente}"
+                th:text="${c.etiqueta}"
+                th:selected="${c.idCliente == usuario.idCliente}">
+        </option>
+    </select>
+</div>
     <div class="campo"><label>Rol</label>
         <select name="rol">
             <option value="USUARIO" th:selected="${usuario.rol == 'USUARIO'}">USUARIO</option>

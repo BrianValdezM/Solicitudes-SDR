@@ -576,3 +576,144 @@ body {
     color: var(--texto-suave);
     margin-left: 10px;
 }
+
+/* =========================================================
+   Filtros modernos · Claves de archivo
+   ========================================================= */
+
+.filtros-archivo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 18px;
+    background: #f8fafc;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+}
+
+.filtros-archivo .campo {
+    min-width: 0;          /* CLAVE: evita que el grid se estire */
+    margin: 0;
+}
+
+.filtros-archivo label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--azul-principal);
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+}
+
+/* Inputs y selects con el mismo look redondeado */
+.filtros-archivo input[type="text"],
+.filtros-archivo select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 14px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--texto);
+    background-color: #fff;
+    border: 1.5px solid #d5dde8;
+    border-radius: 10px;
+    box-sizing: border-box;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+/* Select: quitar flecha nativa y poner una propia */
+.filtros-archivo select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2314477a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* Hover */
+.filtros-archivo input[type="text"]:hover,
+.filtros-archivo select:hover {
+    border-color: #9fb3cc;
+    background-color: #fcfdff;
+}
+
+/* Focus */
+.filtros-archivo input[type="text"]:focus,
+.filtros-archivo select:focus {
+    outline: none;
+    border-color: var(--azul-principal);
+    box-shadow: 0 0 0 3px rgba(20, 71, 122, 0.13);
+    background-color: #fff;
+}
+
+/* Acciones debajo de los filtros */
+.filtros-archivo__acciones {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.boton-limpiar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 10px;
+    background: #eef2f7;
+    color: #4b5563;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid #d5dde8;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.boton-limpiar:hover {
+    background: #e2e8f0;
+    color: #1f2937;
+}
+
+.filtros-archivo__acciones .boton-buscar {
+    height: 38px;
+    padding: 0 24px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Responsive: 2 columnas en tablet, 1 en móvil */
+@media (max-width: 900px) {
+    .filtros-archivo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .filtros-archivo {
+        grid-template-columns: 1fr;
+        padding: 14px;
+    }
+    .filtros-archivo__acciones {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+    .filtros-archivo__acciones .boton-buscar,
+    .boton-limpiar {
+        width: 100%;
+    }
+}

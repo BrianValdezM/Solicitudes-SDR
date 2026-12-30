@@ -23,8 +23,16 @@
                     <option value="USUARIO">USUARIO</option>
                     <option value="ADMIN">ADMIN</option>
                 </select></div>
-            <div class="campo"><label>ID Cliente</label>
-                    <input name="idCliente" th:value="${idCliente}"></div>
+            <div class="campo"><label>Cliente (opcional)</label>
+    <select name="idCliente">
+        <option value="">— Sin cliente —</option>
+        <option th:each="c : ${clientes}"
+                th:value="${c.idCliente}"
+                th:text="${c.etiqueta}"
+                th:selected="${c.idCliente == idCliente}">
+        </option>
+    </select>
+             </div>
             <button class="boton-principal" type="submit">Crear y enviar contraseña</button>
         </form>
 
