@@ -58,23 +58,61 @@ public class ArchivoConsultaRepository {
                     COALESCE(ec.descr, CAST(a.id_empresa AS varchar(100))) AS empresa,
                     COALESCE(sa.descr, CAST(a.id_status_archivo AS varchar(100))) AS status_archivo,
                     a.ref_cliente AS referencia,
-                    a.descr_gral AS descripcion
+                    a.descr_gral AS descripcion,
+
+                    CAST(a.tipo_archivo AS varchar(10)) AS tipo_archivo,
+                    COALESCE(sub.descr, CAST(a.id_subarea AS varchar(100)), '') AS subarea,
+                    COALESCE(td.descr, CAST(a.id_documento AS varchar(150)), '') AS documento,
+                    a.ubicacion AS ubicacion,
+
+                    CASE
+                        WHEN a.rango_inicial IS NOT NULL
+                             AND a.rango_final IS NOT NULL
+                            THEN CONCAT(a.rango_inicial, ' - ', a.rango_final)
+                        WHEN a.rango_inicial IS NOT NULL
+                            THEN CAST(a.rango_inicial AS varchar(50))
+                        ELSE '-'
+                    END AS numero,
+
+                    CONVERT(varchar(10), a.fecha_inicial, 103) AS fecha_inicial,
+                    CONVERT(varchar(10), a.fecha_destruccion, 103) AS fecha_destruccion,
+
+                    a.libre_1,
+                    a.libre_2,
+                    a.libre_3,
+                    a.descr_gral AS descripcion_general,
+                    COALESCE(a.listado_cliente, a.rel_contenidos, '') AS listado_contenidos
+
                 FROM %s.dbo.archivos_%s a
+
                 LEFT JOIN %s.dbo.areas ar
                     ON ar.id_area = a.id_area
+
+                LEFT JOIN %s.dbo.subareas sub
+                    ON sub.id_area = a.id_area
+                    AND sub.id_subarea = a.id_subarea
+
+                LEFT JOIN %s.dbo.tipo_documentos td
+                    ON td.id_documento = a.id_documento
+
                 LEFT JOIN %s.dbo.centros_costos cc
                     ON cc.id_centro_costo = a.id_centro_costo
                     AND cc.id_cliente = a.id_cliente
+
                 LEFT JOIN %s.dbo.empresas_clasif ec
                     ON ec.id_cliente = a.id_cliente
                     AND ec.id_empresa = a.id_empresa
+
                 LEFT JOIN %s.dbo.status_archivo sa
                     ON sa.id_status_archivo = a.id_status_archivo
-                WHERE a.fecha_baja IS NULL
+
+                WHERE 1 = 1
                 """.formatted(
                         limite,
                         DB_METADATA,
                         sufijo,
+                        DB_METADATA,
+                        DB_METADATA,
                         DB_METADATA,
                         DB_METADATA,
                         DB_METADATA,
@@ -141,7 +179,21 @@ public class ArchivoConsultaRepository {
                         rs.getString("empresa"),
                         rs.getString("status_archivo"),
                         rs.getString("referencia"),
-                        rs.getString("descripcion")
+                        rs.getString("descripcion"),
+
+                        rs.getString("tipo_archivo"),
+                        rs.getString("subarea"),
+                        rs.getString("documento"),
+                        rs.getString("ubicacion"),
+                        rs.getString("numero"),
+                        rs.getString("fecha_inicial"),
+                        rs.getString("fecha_destruccion"),
+
+                        rs.getString("libre_1"),
+                        rs.getString("libre_2"),
+                        rs.getString("libre_3"),
+                        rs.getString("descripcion_general"),
+                        rs.getString("listado_contenidos")
                 ),
                 params.toArray()
         );

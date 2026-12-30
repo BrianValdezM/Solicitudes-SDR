@@ -741,13 +741,195 @@ body {
 
 .boton-cesta:active { transform: scale(0.94); }
 
+/* Insignia en la esquina */
 .boton-cesta--activa {
-    background: #e8f6ef;
-    border-color: #1e824c;
-    color: #1e824c;
+    position: relative;
+    border: 2px solid #1e824c;
 }
 
-.boton-cesta--activa:hover {
-    background: #d4eedf;
-    border-color: #1e824c;
+.boton-cesta--activa::after {
+    content: "✓";
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: #1e824c;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 12px;
+    text-align: center;
+}
+
+/* Al pasar el cursor avisa que se va a quitar */
+.boton-cesta--activa:hover,
+.boton-cesta--activa:focus-visible {
+    background: #fdecea;
+    border-color: #c0392b;
+}
+
+.boton-cesta--activa:hover::after,
+.boton-cesta--activa:focus-visible::after {
+    content: "✕";
+    background: #c0392b;
+}
+
+/* ---------- Botón + y panel de detalle del archivo ---------- */
+.boton-detalle {
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1;
+    margin-right: 4px;
+}
+
+.boton-detalle--abierto {
+    background: var(--azul-principal);
+    border-color: var(--azul-principal);
+    color: #fff;
+}
+
+.fila-detalle td {
+    background: #f8fafc !important;
+    border-bottom: 2px solid var(--borde) !important;
+}
+
+.detalle-archivo {
+    padding: 16px 18px;
+    background: #ffffff;
+    border-left: 4px solid var(--azul-principal);
+    margin: 8px 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(20, 71, 122, 0.08);
+}
+
+/* 3 columnas en escritorio: más espacio para cada valor */
+.detalle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 14px;
+    margin-bottom: 14px;
+}
+
+.detalle-item {
+    display: flex;
+    align-items: stretch;
+    font-size: 0.84rem;
+    border: 1px solid #e3eaf3;
+    border-radius: 6px;
+    overflow: hidden;
+    min-width: 0;
+    background: #f4f8fc;
+}
+
+.detalle-etiqueta {
+    background: #6c8ebf;
+    color: #fff;
+    font-weight: 600;
+    padding: 6px 10px;
+    min-width: 95px;
+    text-align: right;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* El valor: hasta 2 líneas por defecto y clic para expandir */
+.detalle-valor {
+    padding: 6px 10px;
+    color: var(--texto);
+    background: #f4f8fc;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    -webkit-box-pack: center;   /* 👈 centra verticalmente el texto */
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.detalle-valor:hover {
+    background: #eaf1fa;
+}
+
+/* Cuando se hace clic se muestra completo */
+.detalle-valor--expandido {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    white-space: normal;
+}
+
+/* Bloques grandes: Descripción y Listado */
+.detalle-bloque {
+    margin-top: 10px;
+}
+
+.detalle-bloque__titulo {
+    background: #6c8ebf;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 6px 10px;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.detalle-bloque__titulo::after {
+    content: "▼";
+    font-size: 0.7rem;
+    opacity: 0.85;
+}
+
+.detalle-bloque--colapsado .detalle-bloque__titulo::after {
+    content: "▶";
+}
+
+.detalle-bloque__cuerpo {
+    background: #f4f8fc;
+    border: 1px solid #e3eaf3;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    color: var(--texto);
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 44px;
+    max-height: 180px;
+    overflow-y: auto;
+    cursor: pointer;
+}
+
+.detalle-bloque--colapsado .detalle-bloque__cuerpo {
+    display: none;
+}
+
+.detalle-bloque__cuerpo--expandido {
+    max-height: none;
+    overflow: visible;
+}
+
+@media (max-width: 900px) {
+    .detalle-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .detalle-grid {
+        grid-template-columns: 1fr;
+    }
 }

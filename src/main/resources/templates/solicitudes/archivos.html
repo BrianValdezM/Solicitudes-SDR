@@ -94,68 +94,170 @@
 
         <th:block th:if="${resultado != null}">
             <div style="overflow-x:auto;">
-                <table class="tabla-solicitudes" th:if="${!#lists.isEmpty(resultado.filas())}">
-                    <thead>
-                    <tr>
-                        <th>Clave archivo</th>
-                        <th>Área</th>
-                        <th>Centro de costos</th>
-                        <th>Empresa</th>
-                        <th>Estatus</th>
-                        <th>Referencia del cliente</th>
-                        <th>Descripción</th>
-                        <th style="width:70px;">Cesta</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="a : ${resultado.filas()}"
-                        th:with="enCestaFila=${enCesta != null and enCesta.contains(a.claveArchivo())}">
-                        <td th:text="${a.claveArchivo()}"></td>
-                        <td th:text="${a.area()}"></td>
-                        <td th:text="${a.centroCostos()}"></td>
-                        <td th:text="${a.empresa() ?: '—'}"></td>
-                        <td th:text="${a.statusArchivo() ?: '—'}"></td>
-                        <td style="text-align:left;" th:text="${a.referencia()}"></td>
-                        <td style="text-align:left;" th:text="${a.descripcion()}"></td>
-                        <td style="text-align:center; white-space:nowrap;">
+    <table class="tabla-solicitudes" th:if="${!#lists.isEmpty(resultado.filas())}">
+        <thead>
+        <tr>
+            <th>Clave archivo</th>
+            <th>Área</th>
+            <th>Centro de costos</th>
+            <th>Empresa</th>
+            <th>Estatus</th>
+            <th>Referencia del cliente</th>
+            <th style="width:95px;">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <th:block th:each="a : ${resultado.filas()}">
+            <tr th:with="enCestaFila=${enCesta != null and enCesta.contains(a.claveArchivo())}">
+                <td th:text="${a.claveArchivo()}"></td>
+                <td th:text="${a.area()}"></td>
+                <td th:text="${a.centroCostos()}"></td>
+                <td th:text="${a.empresa() ?: '—'}"></td>
+                <td th:text="${a.statusArchivo() ?: '—'}"></td>
+                <td style="text-align:left;" th:text="${a.referencia()}"></td>
+                <td style="text-align:center; white-space:nowrap;">
 
-                            <form th:if="${!enCestaFila}"
-                                  th:action="@{/solicitudes/archivos/cesta/agregar}"
-                                  method="post" style="display:inline;">
-                                <input type="hidden" name="claveArchivo" th:value="${a.claveArchivo()}">
-                                <input type="hidden" name="clave" th:value="${clave}">
-                                <input type="hidden" name="q" th:value="${q}">
-                                <input type="hidden" name="centro" th:value="${centro}">
-                                <input type="hidden" name="area" th:value="${area}">
-                                <input type="hidden" name="tipo" th:value="${tipo}">
-                                <input type="hidden" name="empresa" th:value="${empresa}">
-                                <input type="hidden" name="despues" th:value="${despues}">
-                                <input type="hidden" name="antes" th:value="${antes}">
-                                <button type="submit" class="boton-cesta"
-                                        title="Agregar a la cesta">🧺</button>
-                            </form>
+                    <!-- Botón + para desplegar detalle -->
+                    <button type="button" class="boton-cesta boton-detalle"
+                            title="Ver más detalles"
+                            onclick="toggleDetalle(this)">+</button>
 
-                            <form th:if="${enCestaFila}"
-                                  th:action="@{/solicitudes/archivos/cesta/quitar}"
-                                  method="post" style="display:inline;">
-                                <input type="hidden" name="claveArchivo" th:value="${a.claveArchivo()}">
-                                <input type="hidden" name="clave" th:value="${clave}">
-                                <input type="hidden" name="q" th:value="${q}">
-                                <input type="hidden" name="centro" th:value="${centro}">
-                                <input type="hidden" name="area" th:value="${area}">
-                                <input type="hidden" name="tipo" th:value="${tipo}">
-                                <input type="hidden" name="empresa" th:value="${empresa}">
-                                <input type="hidden" name="despues" th:value="${despues}">
-                                <input type="hidden" name="antes" th:value="${antes}">
-                                <button type="submit" class="boton-cesta boton-cesta--activa"
-                                        title="Quitar de la cesta">🧺✓</button>
-                            </form>
+                    <!-- Botones de cesta -->
+                    <form th:if="${!enCestaFila}"
+                          th:action="@{/solicitudes/archivos/cesta/agregar}"
+                          method="post" style="display:inline;">
+                        <input type="hidden" name="claveArchivo" th:value="${a.claveArchivo()}">
+                        <input type="hidden" name="clave" th:value="${clave}">
+                        <input type="hidden" name="q" th:value="${q}">
+                        <input type="hidden" name="centro" th:value="${centro}">
+                        <input type="hidden" name="area" th:value="${area}">
+                        <input type="hidden" name="tipo" th:value="${tipo}">
+                        <input type="hidden" name="empresa" th:value="${empresa}">
+                        <input type="hidden" name="despues" th:value="${despues}">
+                        <input type="hidden" name="antes" th:value="${antes}">
+                        <button type="submit" class="boton-cesta"
+                                title="Agregar a la cesta">🧺</button>
+                    </form>
 
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
+                    <form th:if="${enCestaFila}"
+                          th:action="@{/solicitudes/archivos/cesta/quitar}"
+                          method="post" style="display:inline;">
+                        <input type="hidden" name="claveArchivo" th:value="${a.claveArchivo()}">
+                        <input type="hidden" name="clave" th:value="${clave}">
+                        <input type="hidden" name="q" th:value="${q}">
+                        <input type="hidden" name="centro" th:value="${centro}">
+                        <input type="hidden" name="area" th:value="${area}">
+                        <input type="hidden" name="tipo" th:value="${tipo}">
+                        <input type="hidden" name="empresa" th:value="${empresa}">
+                        <input type="hidden" name="despues" th:value="${despues}">
+                        <input type="hidden" name="antes" th:value="${antes}">
+                        <button type="submit" class="boton-cesta boton-cesta--activa"
+                                title="Quitar de la cesta">🧺</button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Fila desplegable con el detalle del archivo -->
+            <tr class="fila-detalle" style="display:none;">
+                <td colspan="7" style="padding:0; text-align:left;">
+                    <div class="detalle-archivo">
+                        <div class="detalle-grid">
+
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Empresa:</span>
+        <span class="detalle-valor"
+              th:text="${a.empresa() ?: '(NINGUNA)'}"
+              th:title="${a.empresa() ?: '(NINGUNA)'}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Área:</span>
+        <span class="detalle-valor"
+              th:text="${a.area() ?: ''}"
+              th:title="${a.area() ?: ''}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Subárea:</span>
+        <span class="detalle-valor"
+              th:text="${a.subarea() ?: ''}"
+              th:title="${a.subarea() ?: ''}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Documento:</span>
+        <span class="detalle-valor"
+              th:text="${a.documento() ?: ''}"
+              th:title="${a.documento() ?: ''}"></span>
+    </div>
+
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Ubicación:</span>
+        <span class="detalle-valor"
+              th:text="${a.ubicacion() ?: ''}"
+              th:title="${a.ubicacion() ?: ''}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Número:</span>
+        <span class="detalle-valor"
+              th:text="${a.numero() ?: '-'}"
+              th:title="${a.numero() ?: '-'}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Fecha:</span>
+        <span class="detalle-valor"
+              th:text="${a.fechaInicial() ?: '-'}"
+              th:title="${a.fechaInicial() ?: '-'}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Fecha Dest.:</span>
+        <span class="detalle-valor"
+              th:text="${a.fechaDestruccion() ?: '-'}"
+              th:title="${a.fechaDestruccion() ?: '-'}"></span>
+    </div>
+
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Libre 1:</span>
+        <span class="detalle-valor"
+              th:text="${a.libre1() ?: ''}"
+              th:title="${a.libre1() ?: ''}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Libre 2:</span>
+        <span class="detalle-valor"
+              th:text="${a.libre2() ?: ''}"
+              th:title="${a.libre2() ?: ''}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">Libre 3:</span>
+        <span class="detalle-valor"
+              th:text="${a.libre3() ?: ''}"
+              th:title="${a.libre3() ?: ''}"></span>
+    </div>
+    <div class="detalle-item">
+        <span class="detalle-etiqueta">C. Costos:</span>
+        <span class="detalle-valor"
+              th:text="${a.centroCostos() ?: ''}"
+              th:title="${a.centroCostos() ?: ''}"></span>
+    </div>
+
+</div>
+
+<div class="detalle-bloque">
+    <div class="detalle-bloque__titulo">Descripción General:</div>
+    <div class="detalle-bloque__cuerpo"
+         th:text="${a.descripcionGeneral() ?: ''}"></div>
+</div>
+
+<div class="detalle-bloque">
+    <div class="detalle-bloque__titulo">Listado de Contenidos:</div>
+    <div class="detalle-bloque__cuerpo"
+         th:text="${a.listadoContenidos() ?: ''}"></div>
+</div>
+                    </div>
+                </td>
+            </tr>
+        </th:block>
+        </tbody>
+    </table>
+</div>
 
             <p th:if="${#lists.isEmpty(resultado.filas())}"
                style="text-align:center;color:#6b7280;margin-top:24px;">
@@ -172,9 +274,39 @@
             </div>
         </th:block>
     </div>
-</div>
+    
+    <script>
+function toggleDetalle(btn) {
+    const fila = btn.closest('tr');
+    const detalle = fila.nextElementSibling;
+    if (!detalle || !detalle.classList.contains('fila-detalle')) return;
 
-<script>
+    const abierto = detalle.style.display !== 'none';
+    detalle.style.display = abierto ? 'none' : 'table-row';
+    btn.textContent = abierto ? '+' : '−';
+    btn.classList.toggle('boton-detalle--abierto', !abierto);
+}
+
+document.addEventListener('click', function (e) {
+    // Clic en un valor del detalle -> expandir / contraer texto
+    if (e.target.classList.contains('detalle-valor')) {
+        e.target.classList.toggle('detalle-valor--expandido');
+        return;
+    }
+
+    // Clic en el título de un bloque -> colapsar / mostrar bloque completo
+    if (e.target.classList.contains('detalle-bloque__titulo')) {
+        const bloque = e.target.closest('.detalle-bloque');
+        if (bloque) bloque.classList.toggle('detalle-bloque--colapsado');
+        return;
+    }
+
+    // Clic en el cuerpo del bloque -> quitar el límite de altura (expandir)
+    if (e.target.classList.contains('detalle-bloque__cuerpo')) {
+        e.target.classList.toggle('detalle-bloque__cuerpo--expandido');
+    }
+});
+
 document.querySelectorAll('.filtros-archivo select').forEach(sel => {
     const actualizar = () => {
         const op = sel.options[sel.selectedIndex];
@@ -184,5 +316,6 @@ document.querySelectorAll('.filtros-archivo select').forEach(sel => {
     actualizar();
 });
 </script>
+</div>
 </body>
 </html>
