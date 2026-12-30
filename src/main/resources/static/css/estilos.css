@@ -717,3 +717,37 @@ body {
         width: 100%;
     }
 }
+
+/* ---------- Botón de cesta en el grid ---------- */
+.boton-cesta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #d5dde8;
+    background: #fff;
+    color: var(--azul-principal);
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.boton-cesta:hover {
+    background: var(--azul-claro);
+    border-color: var(--azul-principal);
+}
+
+.boton-cesta:active { transform: scale(0.94); }
+
+.boton-cesta--activa {
+    background: #e8f6ef;
+    border-color: #1e824c;
+    color: #1e824c;
+}
+
+.boton-cesta--activa:hover {
+    background: #d4eedf;
+    border-color: #1e824c;
+}

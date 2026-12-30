@@ -4,9 +4,18 @@
 <body>
 <div th:fragment="contenido">
     <div class="panel-solicitudes">
-        <h1 class="panel-solicitudes__titulo">Claves de archivo</h1>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px;">
+            <h1 class="panel-solicitudes__titulo" style="margin:0;">Claves de archivo</h1>
+            <a th:href="@{/solicitudes/archivos/cesta}" class="boton-principal"
+               style="display:inline-flex; align-items:center; gap:8px; width:auto; padding:8px 16px;
+                      text-decoration:none; border-radius:10px;">
+                🧺 Cesta (<span th:text="${cestaCount} ?: 0">0</span>)
+            </a>
+        </div>
 
         <div th:if="${mensajeError}" class="alerta alerta--error" th:text="${mensajeError}"></div>
+        <div th:if="${mensajeExito}" class="alerta alerta--exito" th:text="${mensajeExito}"></div>
 
         <form method="get" th:action="@{/solicitudes/archivos}">
             <div class="filtros-archivo">
@@ -92,13 +101,15 @@
                         <th>Área</th>
                         <th>Centro de costos</th>
                         <th>Empresa</th>
-                        <th>Estatus</th> 
+                        <th>Estatus</th>
                         <th>Referencia del cliente</th>
                         <th>Descripción</th>
+                        <th style="width:70px;">Cesta</th>
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="a : ${resultado.filas()}">
+                    <tr th:each="a : ${resultado.filas()}"
+                        th:with="enCestaFila=${enCesta != null and enCesta.contains(a.claveArchivo())}">
                         <td th:text="${a.claveArchivo()}"></td>
                         <td th:text="${a.area()}"></td>
                         <td th:text="${a.centroCostos()}"></td>
@@ -106,6 +117,41 @@
                         <td th:text="${a.statusArchivo() ?: '—'}"></td>
                         <td style="text-align:left;" th:text="${a.referencia()}"></td>
                         <td style="text-align:left;" th:text="${a.descripcion()}"></td>
+                        <td style="text-align:center; white-space:nowrap;">
+
+                            <form th:if="${!enCestaFila}"
+                                  th:action="@{/solicitudes/archivos/cesta/agregar}"
+                                  method="post" style="display:inline;">
+                                <input type="hidden" name="claveArchivo" th:value="${a.claveArchivo()}">
+                                <input type="hidden" name="clave" th:value="${clave}">
+                                <input type="hidden" name="q" th:value="${q}">
+                                <input type="hidden" name="centro" th:value="${centro}">
+                                <input type="hidden" name="area" th:value="${area}">
+                                <input type="hidden" name="tipo" th:value="${tipo}">
+                                <input type="hidden" name="empresa" th:value="${empresa}">
+                                <input type="hidden" name="despues" th:value="${despues}">
+                                <input type="hidden" name="antes" th:value="${antes}">
+                                <button type="submit" class="boton-cesta"
+                                        title="Agregar a la cesta">🧺</button>
+                            </form>
+
+                            <form th:if="${enCestaFila}"
+                                  th:action="@{/solicitudes/archivos/cesta/quitar}"
+                                  method="post" style="display:inline;">
+                                <input type="hidden" name="claveArchivo" th:value="${a.claveArchivo()}">
+                                <input type="hidden" name="clave" th:value="${clave}">
+                                <input type="hidden" name="q" th:value="${q}">
+                                <input type="hidden" name="centro" th:value="${centro}">
+                                <input type="hidden" name="area" th:value="${area}">
+                                <input type="hidden" name="tipo" th:value="${tipo}">
+                                <input type="hidden" name="empresa" th:value="${empresa}">
+                                <input type="hidden" name="despues" th:value="${despues}">
+                                <input type="hidden" name="antes" th:value="${antes}">
+                                <button type="submit" class="boton-cesta boton-cesta--activa"
+                                        title="Quitar de la cesta">🧺✓</button>
+                            </form>
+
+                        </td>
                     </tr>
                     </tbody>
                 </table>

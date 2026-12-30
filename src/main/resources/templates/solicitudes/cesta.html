@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/plantilla :: pagina('Cesta de claves', 'archivos', ~{::contenido})}">
+<body>
+<div th:fragment="contenido">
+    <div class="panel-solicitudes">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px;">
+            <h1 class="panel-solicitudes__titulo" style="margin:0;">🧺 Cesta de claves</h1>
+            <a th:href="@{/solicitudes/archivos}" class="boton-principal"
+               style="display:inline-block; width:auto; padding:8px 16px; text-decoration:none; border-radius:10px;">
+                ← Volver a claves
+            </a>
+        </div>
+
+        <div th:if="${mensajeError}" class="alerta alerta--error" th:text="${mensajeError}"></div>
+        <div th:if="${mensajeExito}" class="alerta alerta--exito" th:text="${mensajeExito}"></div>
+
+        <p style="color:#6b7280; font-size:0.88rem; margin-top:0;">
+            Las claves agregadas permanecen en la cesta por <strong>2 días</strong> y después se eliminan automáticamente.
+        </p>
+
+        <div th:if="${!#lists.isEmpty(items)}">
+            <div style="overflow-x:auto;">
+                <table class="tabla-solicitudes">
+                    <thead>
+                    <tr>
+                        <th>Clave archivo</th>
+                        <th>Agregada</th>
+                        <th style="width:90px;">Quitar</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${items}">
+                        <td th:text="${c.claveArchivo}"></td>
+                        <td th:text="${#temporals.format(c.fechaAgregado, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td style="text-align:center;">
+                            <form th:action="@{/solicitudes/archivos/cesta/quitar}" method="post" style="display:inline;">
+                                <input type="hidden" name="claveArchivo" th:value="${c.claveArchivo}">
+                                <button type="submit" class="boton-cesta boton-cesta--activa"
+                                        title="Quitar">✖</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form th:action="@{/solicitudes/archivos/cesta/quitar-todo}" method="post" style="margin-top:16px;">
+                <button type="submit" class="boton-principal"
+                        style="width:auto; padding:8px 18px; background:#6b7280;"
+                        onclick="return confirm('¿Vaciar toda la cesta?');">
+                    Vaciar cesta
+                </button>
+            </form>
+        </div>
+
+        <p th:if="${#lists.isEmpty(items)}"
+           style="text-align:center;color:#6b7280;margin-top:24px;">
+            La cesta está vacía.
+        </p>
+    </div>
+</div>
+</body>
+</html>
