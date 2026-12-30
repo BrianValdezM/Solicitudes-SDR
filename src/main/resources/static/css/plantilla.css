@@ -91,20 +91,75 @@
 
 .salir-form { margin: 0; }
 
-.boton-salir {
-    background: transparent;
-    border: 1px solid rgba(255,255,255,0.35);
-    color: #fff;
-    border-radius: 6px;
-    width: 34px;
-    height: 34px;
-    cursor: pointer;
-    font-size: 1rem;
-    line-height: 1;
-    transition: background 0.15s;
+.topbar .salir-form {
+    margin: 0;
 }
 
-.boton-salir:hover { background: rgba(255,255,255,0.15); }
+.topbar .boton-salir {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    width: auto;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    font: 600 14px/1 inherit;
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s, box-shadow .2s, transform .1s;
+}
+
+.topbar .boton-salir__icono {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.topbar .boton-salir__flecha {
+    transition: transform .2s ease;
+}
+
+.topbar .boton-salir:hover {
+    background: #d93a46;
+    border-color: #d93a46;
+    box-shadow: 0 6px 18px rgba(217, 58, 70, .4);
+}
+
+.topbar .boton-salir:hover .boton-salir__flecha {
+    transform: translateX(2px);
+}
+
+.topbar .boton-salir:active {
+    transform: scale(.96);
+}
+
+.topbar .boton-salir:focus-visible {
+    outline: 3px solid #d4a72c;
+    outline-offset: 3px;
+}
+
+/* En pantallas chicas queda solo el icono */
+@media (max-width: 800px) {
+    .topbar .boton-salir {
+        width: 40px;
+        padding: 0;
+        justify-content: center;
+    }
+    .topbar .boton-salir__texto {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .topbar .boton-salir,
+    .topbar .boton-salir__flecha {
+        transition: none;
+    }
+}
 
 /* ---------- Layout general ---------- */
 .layout {

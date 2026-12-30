@@ -37,9 +37,20 @@
     <div class="topbar__der">
         <span class="">Bienvenido</span>
         <span class="usuario" th:text="${session.nombreCompleto} ?: 'Invitado'">Usuario</span>
-        <form th:action="@{/logout}" method="post" class="salir-form">
-            <button type="submit" class="boton-salir" title="Cerrar sesión">⎋</button>
-        </form>
+   <form th:action="@{/logout}" method="post" class="salir-form">
+    <button type="submit" class="boton-salir" aria-label="Cerrar sesión" title="Cerrar sesión">
+        <svg class="boton-salir__icono" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/>
+            <g class="boton-salir__flecha">
+                <path d="M10 12h10"/>
+                <path d="M16 8l4 4-4 4"/>
+            </g>
+        </svg>
+        <span class="boton-salir__texto">Cerrar sesión</span>
+    </button>
+    </form>
     </div>
 </header>
 
