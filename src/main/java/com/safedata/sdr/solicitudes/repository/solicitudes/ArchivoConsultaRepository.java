@@ -33,76 +33,120 @@ public class ArchivoConsultaRepository {
         return consultar(idCliente, filtros, antes, limite, "<", "DESC");
     }
 
-    private List<ArchivoFila> consultar(String idCliente, Filtros filtros,
-                                        String cursor, int limite, String op, String orden) {
+    private List<ArchivoFila> consultar(
+            String idCliente,
+            Filtros filtros,
+            String cursor,
+            int limite,
+            String op,
+            String orden) {
+
         String sufijo = resolverTablaCliente(idCliente);
-        if (sufijo == null) return List.of();
+
+        if (sufijo == null) {
+            return List.of();
+        }
 
         StringBuilder sql = new StringBuilder();
         List<Object> params = new ArrayList<>();
 
         sql.append("""
-            SELECT TOP (%d)
-                   a.clave_archivo,
-                   ar.descr        AS area,
-                   cc.nombre       AS centro_costos,
-                   COALESCE(ec.descr, CAST(a.id_empresa AS varchar(100))) AS empresa,
-                   a.ref_cliente   AS referencia,
-                   a.descr_gral    AS descripcion
-            FROM %s.dbo.archivos_%s a
-            LEFT JOIN %s.dbo.areas ar
-                   ON ar.id_area = a.id_area
-            LEFT JOIN %s.dbo.centros_costos cc
-                   ON cc.id_centro_costo = a.id_centro_costo
-                  AND cc.id_cliente = a.id_cliente
-            LEFT JOIN %s.dbo.empresas_clasif ec
-                   ON ec.id_cliente = a.id_cliente
-                  AND ec.id_empresa = a.id_empresa
-            WHERE a.fecha_baja IS NULL
-            """.formatted(limite, DB_METADATA, sufijo,
-                          DB_METADATA, DB_METADATA, DB_METADATA));
+                SELECT TOP (%d)
+                    a.clave_archivo,
+                    ar.descr AS area,
+                    cc.nombre AS centro_costos,
+                    COALESCE(ec.descr, CAST(a.id_empresa AS varchar(100))) AS empresa,
+                    COALESCE(sa.descr, CAST(a.id_status_archivo AS varchar(100))) AS status_archivo,
+                    a.ref_cliente AS referencia,
+                    a.descr_gral AS descripcion
+                FROM %s.dbo.archivos_%s a
+                LEFT JOIN %s.dbo.areas ar
+                    ON ar.id_area = a.id_area
+                LEFT JOIN %s.dbo.centros_costos cc
+                    ON cc.id_centro_costo = a.id_centro_costo
+                    AND cc.id_cliente = a.id_cliente
+                LEFT JOIN %s.dbo.empresas_clasif ec
+                    ON ec.id_cliente = a.id_cliente
+                    AND ec.id_empresa = a.id_empresa
+                LEFT JOIN %s.dbo.status_archivo sa
+                    ON sa.id_status_archivo = a.id_status_archivo
+                WHERE a.fecha_baja IS NULL
+                """.formatted(
+                        limite,
+                        DB_METADATA,
+                        sufijo,
+                        DB_METADATA,
+                        DB_METADATA,
+                        DB_METADATA,
+                        DB_METADATA
+                ));
 
         if (filtros.patronClave() != null && !filtros.patronClave().isBlank()) {
             sql.append(" AND a.clave_archivo LIKE CAST(? AS varchar(160))");
             params.add(filtros.patronClave());
         }
+
         if (filtros.patronTexto() != null && !filtros.patronTexto().isBlank()) {
             sql.append("""
-                 AND CONCAT(a.clave_archivo, ' ', a.descr_gral, ' ', a.ref_cliente, ' ',
-                            a.listado_cliente, ' ', a.rel_contenidos, ' ', a.observ_internas,
-                            ' ', a.alias, ' ', a.ubicacion) LIKE CAST(? AS varchar(160))
-                """);
+                    AND CONCAT(
+                        a.clave_archivo, ' ',
+                        a.descr_gral, ' ',
+                        a.ref_cliente, ' ',
+                        a.listado_cliente, ' ',
+                        a.rel_contenidos, ' ',
+                        a.observ_internas, ' ',
+                        a.alias, ' ',
+                        a.ubicacion
+                    ) LIKE CAST(? AS varchar(160))
+                    """);
+
             params.add(filtros.patronTexto());
         }
+
         if (filtros.idCentroCosto() != null && !filtros.idCentroCosto().isBlank()) {
             sql.append(" AND a.id_centro_costo = CAST(? AS varchar(50))");
             params.add(filtros.idCentroCosto().trim());
         }
+
         if (filtros.idArea() != null && !filtros.idArea().isBlank()) {
             sql.append(" AND a.id_area = CAST(? AS varchar(50))");
             params.add(filtros.idArea().trim());
         }
+
         if (filtros.tipoArchivo() != null && !filtros.tipoArchivo().isBlank()) {
             sql.append(" AND a.tipo_archivo = CAST(? AS varchar(50))");
             params.add(filtros.tipoArchivo().trim());
         }
+
         if (filtros.idEmpresa() != null && !filtros.idEmpresa().isBlank()) {
             sql.append(" AND a.id_empresa = CAST(? AS varchar(50))");
             params.add(filtros.idEmpresa().trim());
         }
 
-        sql.append(" AND a.clave_archivo ").append(op).append(" CAST(? AS varchar(50))");
-        params.add(cursor);
-        sql.append(" ORDER BY a.clave_archivo ").append(orden);
+        sql.append(" AND a.clave_archivo ")
+           .append(op)
+           .append(" CAST(? AS varchar(50))");
 
-        return jdbc.query(sql.toString(), (rs, i) -> new ArchivoFila(
-                rs.getString("clave_archivo"),
-                rs.getString("area"),
-                rs.getString("centro_costos"),
-                rs.getString("empresa"),
-                rs.getString("referencia"),
-                rs.getString("descripcion")), params.toArray());
+        params.add(cursor);
+
+        sql.append(" ORDER BY a.clave_archivo ")
+           .append(orden);
+
+        return jdbc.query(
+                sql.toString(),
+                (rs, i) -> new ArchivoFila(
+                        rs.getString("clave_archivo"),
+                        rs.getString("area"),
+                        rs.getString("centro_costos"),
+                        rs.getString("empresa"),
+                        rs.getString("status_archivo"),
+                        rs.getString("referencia"),
+                        rs.getString("descripcion")
+                ),
+                params.toArray()
+        );
     }
+
 
     private String resolverTablaCliente(String idCliente) {
         if (idCliente == null || idCliente.isBlank()) {

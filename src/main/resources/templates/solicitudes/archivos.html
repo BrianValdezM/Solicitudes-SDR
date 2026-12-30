@@ -92,6 +92,7 @@
                         <th>Área</th>
                         <th>Centro de costos</th>
                         <th>Empresa</th>
+                        <th>Estatus</th> 
                         <th>Referencia del cliente</th>
                         <th>Descripción</th>
                     </tr>
@@ -102,6 +103,7 @@
                         <td th:text="${a.area()}"></td>
                         <td th:text="${a.centroCostos()}"></td>
                         <td th:text="${a.empresa() ?: '—'}"></td>
+                        <td th:text="${a.statusArchivo() ?: '—'}"></td>
                         <td style="text-align:left;" th:text="${a.referencia()}"></td>
                         <td style="text-align:left;" th:text="${a.descripcion()}"></td>
                     </tr>
