@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${asunto} ?: 'Notificación · Portal de Solicitudes'">Notificación</title>
+</head>
+<body style="margin:0; padding:0; background-color:#eef2f7; font-family:'Segoe UI', Roboto, Arial, Helvetica, sans-serif; color:#2b2f36;">
+
+    <!-- Contenedor exterior -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef2f7; padding: 28px 12px;">
+        <tr>
+            <td align="center">
+
+                <!-- Tarjeta principal (600px) -->
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                       style="width:100%; max-width:600px; background-color:#ffffff; border-radius:14px; overflow:hidden; border:1px solid #dfe4ea; box-shadow:0 8px 24px rgba(20,71,122,0.10);">
+
+                    <!-- ============ ENCABEZADO AZUL ============ -->
+  <tr>
+    <td style="background-color:#14477a; padding: 20px 28px; border-bottom: 4px solid #0c3057;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+                <td align="left" valign="middle" width="76" style="width:76px;">
+                    <!-- Logo blanco para fondo azul -->
+                    <img src="cid:logoBlanco"
+                         th:src="${logoBlanco} ?: 'cid:logoBlanco'"
+                         alt="SDR Safe Data"
+                         width="64"
+                         style="display:block; height:44px; width:auto; border:0; outline:none; text-decoration:none;">
+                </td>
+                <td align="left" valign="middle" style="padding-left: 14px;">
+                    <span style="font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: 0.4px;"
+                          th:text="${encabezado} ?: 'Portal de Solicitudes'">
+                        Portal de Solicitudes
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </td>
+  </tr>
+
+                    <!-- ============ CUERPO ============ -->
+                    <tr>
+                        <td style="padding: 30px 32px 24px 32px; background-color:#ffffff;">
+
+                            <!-- Título / introducción -->
+                            <p style="margin: 0 0 18px 0; font-size: 16px; line-height: 1.55; color: #1e293b;"
+                               th:text="${introduccion} ?: 'Se ha registrado una nueva notificación con los siguientes datos:'">
+                                Se ha registrado una nueva notificación con los siguientes datos:
+                            </p>
+
+                            <!-- ============ BLOQUE DE DATOS (OPCIONAL) ============ -->
+                            <table th:if="${detalles != null and !#lists.isEmpty(detalles)}"
+                                   role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="background-color:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #14477a; border-radius:8px; padding:16px 18px; margin-bottom:22px;">
+                                <tr>
+                                    <td style="padding: 14px 16px;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                            <tr th:each="item : ${detalles}">
+                                                <td valign="top"
+                                                    style="padding: 7px 12px 7px 0; width: 120px; font-size: 14px; font-weight: 700; color: #14477a; white-space: nowrap;"
+                                                    th:text="${item.etiqueta} + ': '">
+                                                    ID:
+                                                </td>
+                                                <td valign="top"
+                                                    style="padding: 7px 0; font-size: 14px; line-height: 1.5; color: #334155; word-break: break-word;"
+                                                    th:text="${item.valor}">
+                                                    18946
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- ============ MENSAJE / DETALLE LARGO (OPCIONAL) ============ -->
+                            <div th:if="${mensaje != null and !#strings.isEmpty(mensaje)}"
+                                 style="margin: 0 0 24px 0; padding: 14px 16px; background-color: #fdfaf0; border: 1px solid #f3e2b3; border-radius: 8px; font-size: 14.5px; line-height: 1.6; color: #3f3a2e; white-space: pre-line;"
+                                 th:text="${mensaje}">
+                                Detalle del mensaje...
+                            </div>
+
+                            <!-- ============ BOTÓN CTA (OPCIONAL) ============ -->
+                            <table th:if="${urlAccion != null and !#strings.isEmpty(urlAccion)}"
+                                   role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                                   style="margin: 8px 0 24px 0;">
+                                <tr>
+                                    <td align="center">
+                                        <a th:href="${urlAccion}"
+                                           th:text="${textoBoton} ?: 'Ir al portal'"
+                                           target="_blank"
+                                           style="display: inline-block; background-color: #14477a; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 12px 30px; border-radius: 8px; box-shadow: 0 3px 8px rgba(20,71,122,0.25);">
+                                            Ir al portal
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Nota automática -->
+                            <p style="margin: 18px 0 0 0; font-size: 12.5px; color: #6b7280; line-height: 1.45;"
+                               th:text="${notaAutomatica} ?: 'Sistema de notificaciones automáticas del Portal de Solicitudes.'">
+                                Sistema de notificaciones automáticas del Portal de Solicitudes.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- ============ PIE GRIS ============ -->
+                    <tr>
+                        <td align="center" style="background-color:#9aa3af; padding: 22px 28px;">
+                            <img src="cid:logoBlanco"
+                                 th:src="${logoBlanco} ?: 'cid:logoBlanco'"
+                                 alt="SDR Safe Data"
+                                 width="90"
+                                 style="display:block; margin: 0 auto 10px auto; height:auto; border:0; outline:none; text-decoration:none;">
+
+                            <p style="margin: 0 0 6px 0; font-size: 13px; color: #ffffff; font-weight: 500;">
+                                16 de Septiembre 728, Naucalpan, Méx. CP 53560
+                            </p>
+                            <p style="margin: 0; font-size: 11.5px; color: #eef1f5;">
+                                Por favor no responda a este mensaje ya que ha sido creado de manera automática.
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+                <!-- Fin tarjeta -->
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

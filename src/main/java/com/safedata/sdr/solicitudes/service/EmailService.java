@@ -6,10 +6,13 @@ import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.Context;
 
 import java.io.File;
 import java.io.UnsupportedEncodingException;
@@ -19,18 +22,37 @@ import java.util.List;
 public class EmailService {
 
     private static final Logger log = LoggerFactory.getLogger(EmailService.class);
+    private static final String TEMPLATE_NOTIFICACION = "email/notificacion";
 
     private final JavaMailSender mailSender;
+    private final TemplateEngine templateEngine;
 
     @Value("${app.mail.from}")      private String remitente;
     @Value("${app.mail.from-name}") private String nombreRemitente;
     @Value("${app.2fa.issuer}")     private String nombrePortal;
 
-    public EmailService(JavaMailSender mailSender) {
+    public EmailService(JavaMailSender mailSender, TemplateEngine templateEngine) {
         this.mailSender = mailSender;
+        this.templateEngine = templateEngine;
     }
 
-    /** Envío genérico HTML. Devuelve true si salió bien. */
+    /** DTO para las filas del bloque de datos de la plantilla. */
+    public static class Detalle {
+        private final String etiqueta;
+        private final String valor;
+
+        public Detalle(String etiqueta, String valor) {
+            this.etiqueta = etiqueta;
+            this.valor = valor;
+        }
+        public String getEtiqueta() { return etiqueta; }
+        public String getValor() { return valor; }
+    }
+
+    // =====================================================================
+    // Envío genérico
+    // =====================================================================
+
     public boolean enviarHtml(String destinatario, String asunto, String htmlBody) {
         return enviarHtml(destinatario, null, null, asunto, htmlBody, null);
     }
@@ -41,7 +63,6 @@ public class EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            // Remitente con nombre visible
             helper.setFrom(new InternetAddress(remitente, nombreRemitente));
             helper.setTo(parseDirecciones(destinatario));
             if (conCopia != null && !conCopia.isBlank()) {
@@ -52,7 +73,12 @@ public class EmailService {
             }
 
             helper.setSubject(asunto);
-            helper.setText(htmlBody, true);  // true = HTML
+            helper.setText(htmlBody, true); // true = HTML
+
+            // Solo se adjunta el logo blanco (el que usa la plantilla nueva).
+            // Si en algún momento pones el logo por URL pública en el HTML,
+            // comenta esta línea para que desaparezca el "adjunto inline".
+            adjuntarLogoInline(helper, "logoBlanco", "static/img/LogoSDR_2025.png");
 
             if (adjuntos != null) {
                 for (File f : adjuntos) {
@@ -69,79 +95,116 @@ public class EmailService {
         }
     }
 
-    /** Correo específico para contraseña temporal. */
+    private void adjuntarLogoInline(MimeMessageHelper helper, String cid, String rutaClasspath) throws MessagingException {
+        ClassPathResource res = new ClassPathResource(rutaClasspath);
+        if (res.exists()) {
+            helper.addInline(cid, res);
+        } else {
+            log.warn("No se encontró el logo para correo en classpath: {}", rutaClasspath);
+        }
+    }
+
+    /** Quita "SDR Safe Data - " del encabezado/asunto y deja solo "Portal de Solicitudes". */
+    private String limpiarEncabezado(String texto) {
+        if (texto == null || texto.isBlank()) return "Portal de Solicitudes";
+        return texto.replace("SDR Safe Data - ", "")
+                    .replace("SDR Safe Data -", "")
+                    .trim();
+    }
+
+    // =====================================================================
+    // Renderizado de la plantilla general notificacion.html
+    // =====================================================================
+
+    private String renderizarNotificacion(String encabezado,
+                                          String introduccion,
+                                          List<Detalle> detalles,
+                                          String mensaje,
+                                          String urlAccion,
+                                          String textoBoton,
+                                          String notaAutomatica) {
+        Context ctx = new Context();
+
+        String titulo = (encabezado == null || encabezado.isBlank())
+                ? limpiarEncabezado(nombrePortal)
+                : limpiarEncabezado(encabezado);
+
+        ctx.setVariable("encabezado", titulo);
+        ctx.setVariable("introduccion", introduccion);
+        ctx.setVariable("detalles", detalles);
+        ctx.setVariable("mensaje", mensaje);
+        ctx.setVariable("urlAccion", urlAccion);
+        ctx.setVariable("textoBoton", textoBoton);
+        ctx.setVariable("notaAutomatica", notaAutomatica);
+        return templateEngine.process(TEMPLATE_NOTIFICACION, ctx);
+    }
+
+    // =====================================================================
+    // Correos específicos
+    // =====================================================================
+
+    /** Contraseña temporal (alta de usuario). */
     public void enviarContrasenaTemporal(String destino, String nombreCompleto, String passwordTemporal) {
-        String html = """
-            <div style="font-family:Segoe UI,Roboto,Arial,sans-serif;color:#2b2f36;max-width:520px;">
-              <h2 style="color:#14477a;margin:0 0 12px;">Bienvenido al %s</h2>
-              <p>Hola <b>%s</b>,</p>
-              <p>Se creó una cuenta para ti. Estos son tus accesos temporales:</p>
-              <table style="border-collapse:collapse;margin:16px 0;">
-                <tr><td style="padding:6px 12px;background:#eaf1fa;border:1px solid #dfe4ea;"><b>Usuario</b></td>
-                    <td style="padding:6px 12px;border:1px solid #dfe4ea;">%s</td></tr>
-                <tr><td style="padding:6px 12px;background:#eaf1fa;border:1px solid #dfe4ea;"><b>Contraseña temporal</b></td>
-                    <td style="padding:6px 12px;border:1px solid #dfe4ea;font-family:Consolas,monospace;">%s</td></tr>
-              </table>
-              <p style="color:#c0392b;"><b>Por seguridad, al iniciar sesión el sistema te pedirá cambiar la contraseña.</b></p>
-              <p style="font-size:0.85em;color:#6b7280;">Si no esperabas este correo, ignóralo.</p>
-            </div>
-            """.formatted(nombrePortal, nombreCompleto, destino, passwordTemporal);
+        String html = renderizarNotificacion(
+                nombrePortal,
+                "Hola " + nombreCompleto + ", se creó una cuenta para ti. Estos son tus accesos temporales:",
+                List.of(
+                        new Detalle("Usuario", destino),
+                        new Detalle("Contraseña temporal", passwordTemporal)
+                ),
+                "Por seguridad, al iniciar sesión el sistema te pedirá cambiar la contraseña.",
+                null,
+                null,
+                "Si no esperabas este correo, ignóralo."
+        );
 
         enviarHtml(destino, null, null,
-                nombrePortal + " - Tu acceso temporal", html, null);
+                limpiarEncabezado(nombrePortal) + " - Tu acceso temporal", html, null);
     }
-    
-    /** Correo para cuando un admin restablece la contraseña de un usuario existente. */
+
+    /** Contraseña restablecida por un administrador. */
     public void enviarContrasenaRestablecida(String destino, String nombreCompleto, String passwordTemporal) {
-        String html = """
-            <div style="font-family:Segoe UI,Roboto,Arial,sans-serif;color:#2b2f36;max-width:520px;">
-              <h2 style="color:#14477a;margin:0 0 12px;">%s</h2>
-              <p>Hola <b>%s</b>,</p>
-              <p>Un administrador restableció la contraseña de tu cuenta.
-                 Estos son tus nuevos accesos temporales:</p>
-              <table style="border-collapse:collapse;margin:16px 0;">
-                <tr><td style="padding:6px 12px;background:#eaf1fa;border:1px solid #dfe4ea;"><b>Usuario</b></td>
-                    <td style="padding:6px 12px;border:1px solid #dfe4ea;">%s</td></tr>
-                <tr><td style="padding:6px 12px;background:#eaf1fa;border:1px solid #dfe4ea;"><b>Contraseña temporal</b></td>
-                    <td style="padding:6px 12px;border:1px solid #dfe4ea;font-family:Consolas,monospace;">%s</td></tr>
-              </table>
-              <p style="color:#c0392b;"><b>Por seguridad, al iniciar sesión el sistema te pedirá cambiar la contraseña.</b></p>
-              <p style="font-size:0.85em;color:#6b7280;">
-                Si no esperabas este correo, contacta al administrador del portal.
-              </p>
-            </div>
-            """.formatted(nombrePortal, nombreCompleto, destino, passwordTemporal);
+        String html = renderizarNotificacion(
+                nombrePortal,
+                "Hola " + nombreCompleto + ", un administrador restableció la contraseña de tu cuenta. Estos son tus nuevos accesos temporales:",
+                List.of(
+                        new Detalle("Usuario", destino),
+                        new Detalle("Contraseña temporal", passwordTemporal)
+                ),
+                "Por seguridad, al iniciar sesión el sistema te pedirá cambiar la contraseña.",
+                null,
+                null,
+                "Si no esperabas este correo, contacta al administrador del portal."
+        );
 
         enviarHtml(destino, null, null,
-                nombrePortal + " - Contraseña restablecida", html, null);
+                limpiarEncabezado(nombrePortal) + " - Contraseña restablecida", html, null);
     }
-    
-    /** Correo para restablecer contraseña olvidada. */
+
+    /** Recuperación de contraseña olvidada. */
     public void enviarRecuperacionContrasena(String destino, String nombreCompleto, String enlace) {
-        String html = """
-            <div style="font-family:Segoe UI,Roboto,Arial,sans-serif;color:#2b2f36;max-width:520px;">
-              <h2 style="color:#14477a;margin:0 0 12px;">%s</h2>
-              <p>Hola <b>%s</b>,</p>
-              <p>Recibimos una solicitud para restablecer tu contraseña.</p>
-              <p style="margin:24px 0;">
-                <a href="%s"
-                   style="background:#14477a;color:#fff;padding:11px 22px;border-radius:22px;
-                          text-decoration:none;font-weight:600;">
-                  Restablecer contraseña
-                </a>
-              </p>
-              <p style="color:#6b7280;font-size:0.85em;">
-                O copia este enlace en tu navegador:<br>
-                <span style="word-break:break-all;">%s</span>
-              </p>
-              <p style="color:#c0392b;font-size:0.85em;">
-                El enlace expira en 30 minutos. Si no solicitaste esto, ignora este correo.
-              </p>
-            </div>
-            """.formatted(nombrePortal, nombreCompleto, enlace, enlace);
+        String html = renderizarNotificacion(
+                nombrePortal,
+                "Hola " + nombreCompleto + ", recibimos una solicitud para restablecer tu contraseña.",
+                null,
+                "El enlace expira en 30 minutos. Si no solicitaste esto, ignora este correo.\n\nSi el botón no funciona, copia este enlace en tu navegador:\n" + enlace,
+                enlace,
+                "Restablecer contraseña",
+                null
+        );
 
         enviarHtml(destino, null, null,
-                nombrePortal + " - Restablecer contraseña", html, null);
+                limpiarEncabezado(nombrePortal) + " - Restablecer contraseña", html, null);
+    }
+
+    /** Notificación general (tipo incidencia, aviso, etc.). */
+    public boolean enviarNotificacion(String destino, String asunto, String encabezado,
+                                      String introduccion, List<Detalle> detalles,
+                                      String mensaje, String urlAccion, String textoBoton) {
+        String html = renderizarNotificacion(
+                encabezado, introduccion, detalles, mensaje, urlAccion, textoBoton, null
+        );
+        return enviarHtml(destino, null, null, asunto, html, null);
     }
 
     /** Convierte "a@x.com;b@y.com" en array de InternetAddress. */
